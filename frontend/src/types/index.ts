@@ -25,6 +25,22 @@ export interface Tag {
   count: number;
 }
 
+export interface User {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: 'admin' | 'editor' | 'user';
+  created_at?: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  message: string;
+  user?: User;
+  token?: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data?: T;

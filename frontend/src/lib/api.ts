@@ -8,6 +8,17 @@ const api = axios.create({
   timeout: 10000,
 });
 
+// Add authorization header for protected routes
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+//use axios to handle http request and response
+
 export const postsApi = {
   getAll: async (page = 1, pageSize = 6, search = '') => {
     const response = await api.get<ApiResponse<Post>>('/posts', {
@@ -42,6 +53,35 @@ export const categoriesApi = {
 export const tagsApi = {
   getAll: async () => {
     const response = await api.get<ApiResponse<Tag>>('/tags');
+    return response.data;
+  }
+};
+
+export const authApi = {
+  login: async (email: string, password: string) => {
+    const response = await api.post('/auth/login', { email, password });
+    return response.data;
+  },
+
+  register: async (email: string, password: string, firstName: string, lastName: string) => {
+    const response = await api.post('/auth/register', { 
+      email, 
+      password, 
+      firstName, 
+      lastName 
+    });
+    return response.data;
+  },
+
+  getCurrentUser: async () => {
+    const response = await api.get('/auth/me');
+    return response.data;
+  },
+
+  logout: async () => {
+    const response = await api.post('/auth/logout');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     return response.data;
   }
 };
